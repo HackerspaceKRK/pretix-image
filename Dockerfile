@@ -9,8 +9,10 @@ ARG PRETIX_VERSION=2026.6.0
 FROM pretix/standalone:${PRETIX_VERSION}
 
 USER root
-# Przelewy24: plugin spoza PyPI, przypięty do commita (wersja 1.1.1)
-RUN pip3 install --no-cache-dir \
+# Przelewy24: plugin spoza PyPI, przypięty do commita (wersja 1.1.1). Buduje się ze źródeł
+# (kompilacja tłumaczeń przez Django), a obraz ma ustawione DJANGO_SETTINGS_MODULE=production_settings,
+# którego w izolowanym środowisku budowania pip-a nie ma: stąd `env -u` na czas instalacji.
+RUN env -u DJANGO_SETTINGS_MODULE pip3 install --no-cache-dir \
       pretix-passbook==1.14.1 \
       pretix-pages==1.6.4 \
       pretix-event-css-js==1.0.2 \
